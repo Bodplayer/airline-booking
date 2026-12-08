@@ -26,7 +26,7 @@ psql -d airline -f queries.sql
 
 
 
-!\[ER diagram](er-diagram.png)
+![ER diagram](er-diagram.png)
 
 
 
@@ -39,28 +39,28 @@ erDiagram
     BOOKINGS ||--o{ TICKETS : contains
     FLIGHTS ||--o{ TICKETS : "sold on"
     SEATS ||--o{ TICKETS : assigned
-    TICKETS ||--o{ TICKET\_AUDIT : logged
+    TICKETS ||--o{ TICKET_AUDIT : logged
 ```
 
 ## Interesting design decisions
 
 **Double-booking is impossible at the database level.**
-A *partial unique index* allows only one `active` ticket per `(flight\_id, seat\_id)`.
+A *partial unique index* allows only one `active` ticket per `(flight_id, seat_id)`.
 Cancelled tickets don't block the seat, so it can be rebooked:
 
 ```sql
-CREATE UNIQUE INDEX uq\_active\_seat\_per\_flight
-    ON tickets (flight\_id, seat\_id) WHERE status = 'active';
+CREATE UNIQUE INDEX uq_active_seat_per_flight
+    ON tickets (flight_id, seat_id) WHERE status = 'active';
 ```
 
-**Atomic booking.** `book\_seat(passenger\_id, flight\_id, seat\_number)` locks the flight row
+**Atomic booking.** `book_seat(passenger_id, flight_id, seat_number)` locks the flight row
 (`SELECT ... FOR UPDATE`), validates the flight and seat, creates the booking and ticket in
 one transaction, and applies business-class pricing (+60%).
 
 **Data integrity via triggers.**
 
 * A `BEFORE INSERT` trigger rejects seats that don't belong to the flight's aircraft.
-* An `AFTER INSERT/UPDATE` trigger writes every ticket status change to `ticket\_audit`.
+* An `AFTER INSERT/UPDATE` trigger writes every ticket status change to `ticket_audit`.
 
 **Constraints everywhere.** `CHECK` constraints stop flights with identical origin and
 destination, arrivals before departures, and negative prices.
@@ -68,8 +68,8 @@ destination, arrivals before departures, and negative prices.
 ## Example usage
 
 ```sql
-SELECT book\_seat(2, 1, '1A');   -- passenger 2, flight 1, seat 1A
-SELECT cancel\_ticket(1);
+SELECT book_seat(2, 1, '1A');   -- passenger 2, flight 1, seat 1A
+SELECT cancel_ticket(1);
 ```
 
 `queries.sql` includes: flight search, available seats, occupancy per flight (CTE),
